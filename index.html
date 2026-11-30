@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pflegeschule Timer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: eine ruhige, zentrierte Bühne mit grossem Ring; Einstellungen darunter in zwei weichen Karten. */
+:root{
+  --bg:#fcf9f9; --surface:#ffffff; --blush:#fce8eb; --rose:#f39ca5; --rose-deep:#d65f72; --ink:#45434a; --muted:#79767b; --line:#f1dfe2;
+  --serif:"Cormorant Garamond",Georgia,serif; --sans:"Hanken Grotesk",Arial,Helvetica,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.5;
+  padding-block:24px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:980px;margin:0 auto;display:grid;gap:28px}
+header{text-align:center;display:grid;gap:4px;justify-items:center}
+.eyebrow{font-size:.78rem;letter-spacing:.22em;text-transform:uppercase;color:var(--rose-deep);font-weight:600}
+h1{font-family:var(--serif);font-weight:600;font-size:clamp(2.2rem,6vw,3.6rem);line-height:1.05;margin:0;text-wrap:balance}
+h1::after{content:"";display:block;width:64px;height:2px;background:var(--rose);margin:14px auto 0}
+.stage{background:var(--surface);border:1px solid var(--line);border-radius:28px;padding:clamp(20px,4vw,40px);display:grid;gap:22px;justify-items:center;
+  box-shadow:0 18px 50px -28px rgba(214,95,114,.45);transition:background .5s,color .5s}
+.stage[data-phase="break"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.phase{font-size:.85rem;letter-spacing:.2em;text-transform:uppercase;font-weight:600;color:var(--rose-deep);min-height:1.4em}
+.stage[data-phase="break"] .phase{color:var(--rose)}
+.dial{position:relative;width:min(78vw,420px);aspect-ratio:1}
+.dial svg{width:100%;height:100%;transform:rotate(-90deg);display:block}
+.track{fill:none;stroke:var(--blush);stroke-width:10}
+.stage[data-phase="break"] .track{stroke:#5c5a62}
+.bar{fill:none;stroke:var(--rose);stroke-width:10;stroke-linecap:round;transition:stroke-dashoffset .25s linear}
+.stage[data-phase="break"] .bar{stroke:var(--rose)}
+.readout{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:2px}
+.time{font-family:var(--serif);font-weight:600;font-size:clamp(4rem,19vw,7.6rem);line-height:1;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.round{font-size:.95rem;color:var(--muted)}
+.stage[data-phase="break"] .round{color:#d9d6dc}
+.controls{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+button{font:inherit;cursor:pointer}
+.btn{border:0;border-radius:999px;padding:14px 34px;font-weight:600;font-size:1.05rem;background:var(--rose-deep);color:#fff;transition:transform .15s,background .2s;min-width:150px}
+.btn:hover{background:#c95064}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--rose);min-width:0;padding:14px 26px}
+.btn.ghost:hover{background:var(--blush)}
+.stage[data-phase="break"] .btn.ghost{color:#fff}
+.stage[data-phase="break"] .btn.ghost:hover{background:#5c5a62}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #569FF7;outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:24px;display:grid;gap:16px;align-content:start;min-width:0}
+h2{font-family:var(--serif);font-size:1.7rem;margin:0;font-weight:600;line-height:1.1}
+.sub{margin:-8px 0 0;color:var(--muted);font-size:.92rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 16px;font-weight:500;font-size:.95rem}
+.chip:hover{border-color:var(--rose)}
+.chip[aria-pressed="true"]{background:var(--rose);border-color:var(--rose);color:#fff}
+.custom{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:var(--muted);font-size:.92rem}
+input[type=number]{width:74px;font:inherit;font-variant-numeric:tabular-nums;padding:9px 10px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);text-align:center}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.row label{font-weight:500}
+input[type=range]{accent-color:var(--rose-deep);width:min(100%,220px)}
+.tests{display:flex;gap:10px;flex-wrap:wrap}
+.tests .btn{min-width:0;padding:10px 20px;font-size:.95rem}
+.hint{color:var(--muted);font-size:.88rem;margin:0;text-align:center}
+.endnote{font-family:var(--serif);font-size:1.5rem;margin:0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<main>
+  <header>
+    <span class="eyebrow">Tag der offenen Pflegeschule</span>
+    <h1>Zeit für den nächsten Durchgang</h1>
+  </header>
+
+  <section class="stage" id="stage" data-phase="idle" aria-live="off">
+    <div class="phase" id="phase">Bereit</div>
+    <div class="dial">
+      <svg viewBox="0 0 200 200" aria-hidden="true">
+        <circle class="track" cx="100" cy="100" r="92"/>
+        <circle class="bar" id="bar" cx="100" cy="100" r="92" stroke-dasharray="578.05" stroke-dashoffset="0"/>
+      </svg>
+      <div class="readout">
+        <div class="time" id="time" role="timer">05:00</div>
+        <div class="round" id="round">Durchgang 1</div>
+      </div>
+    </div>
+    <div class="controls">
+      <button class="btn" id="go">Start</button>
+      <button class="btn ghost" id="reset">Zurücksetzen</button>
+      <button class="btn ghost" id="full">Vollbild</button>
+    </div>
+  </section>
+
+  <div class="grid">
+    <section class="card">
+      <h2>Laufzeit</h2>
+      <p class="sub">Wie lange läuft ein Durchgang?</p>
+      <div class="chips" id="workChips"></div>
+      <div class="custom">Eigene Zeit:
+        <input type="number" id="wm" min="0" max="180" aria-label="Minuten Laufzeit"> Min
+        <input type="number" id="ws" min="0" max="59" aria-label="Sekunden Laufzeit"> Sek
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Pause bis zum Neustart</h2>
+      <p class="sub">Nach dem Gong beginnt die Pause. Danach läutet ein zweiter Ton den nächsten Start ein.</p>
+      <div class="chips" id="breakChips"></div>
+      <div class="custom">Eigene Pause:
+        <input type="number" id="bm" min="0" max="60" aria-label="Minuten Pause"> Min
+        <input type="number" id="bs" min="0" max="59" aria-label="Sekunden Pause"> Sek
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Ablauf &amp; Ton</h2>
+      <div class="row">
+        <label for="rounds">Durchgänge</label>
+        <select id="rounds" style="font:inherit;padding:9px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)">
+          <option value="0">Endlos</option>
+        </select>
+      </div>
+      <div class="row">
+        <label for="vol">Lautstärke</label>
+        <input type="range" id="vol" min="0" max="100" value="80">
+      </div>
+      <div class="tests">
+        <button class="btn ghost" id="tGong">Gong testen</button>
+        <button class="btn ghost" id="tStart">Start-Ton testen</button>
+      </div>
+    </section>
+  </div>
+  <p class="hint">Tipp: Im Vollbild den Bildschirm nicht sperren, damit Töne und Anzeige sicher laufen.</p>
+</main>
+
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  var WORK_PRESETS=[60,120,180,300,600,900], BREAK_PRESETS=[10,20,30,60,120,300];
+  var S={work:300,brk:30,rounds:0,vol:80};
+  try{var saved=JSON.parse(localStorage.getItem('pst')||'null'); if(saved) Object.assign(S,saved);}catch(e){}
+  function save(){try{localStorage.setItem('pst',JSON.stringify(S))}catch(e){}}
+
+  var phase='idle', running=false, endAt=0, remain=0, total=0, round=1, tick=null;
+  var C=2*Math.PI*92;
+
+  function fmt(sec){sec=Math.max(0,Math.ceil(sec));var m=Math.floor(sec/60),s=sec%60;return String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')}
+  function label(sec){return sec<60?sec+' Sek':(sec%60?Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')+' Min':sec/60+' Min')}
+
+  /* ---------- Ton ---------- */
+  var ac=null, master=null;
+  function audio(){
+    if(!ac){var A=window.AudioContext||window.webkitAudioContext; if(!A) return null; ac=new A(); master=ac.createGain(); master.connect(ac.destination);}
+    if(ac.state==='suspended') ac.resume();
+    master.gain.value=Math.pow(S.vol/100,1.6);
+    return ac;
+  }
+  function partial(f,t0,peak,decay,type){
+    var o=ac.createOscillator(), g=ac.createGain();
+    o.type=type||'sine'; o.frequency.value=f;
+    g.gain.setValueAtTime(0.0001,t0);
+    g.gain.exponentialRampToValueAtTime(peak,t0+0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001,t0+decay);
+    o.connect(g); g.connect(master); o.start(t0); o.stop(t0+decay+0.05);
+  }
+  function gong(){
+    if(!audio()) return; var t=ac.currentTime+0.02;
+    [[1,.5,5.5],[2.01,.28,4.2],[2.76,.22,3.4],[4.07,.12,2.4],[5.43,.07,1.6]].forEach(function(p){partial(98*p[0],t,p[1],p[2])});
+    partial(98*0.5,t,.25,6,'sine');
+  }
+  function startTone(){
+    if(!audio()) return; var t=ac.currentTime+0.02;
+    [[784,0],[988,.16],[1319,.32]].forEach(function(n){
+      partial(n[0],t+n[1],.32,1.3); partial(n[0]*2.0,t+n[1],.08,.7); partial(n[0]*3.0,t+n[1],.03,.4);
+    });
+  }
+
+  /* ---------- Anzeige ---------- */
+  function render(){
+    var left=running?Math.max(0,(endAt-Date.now())/1000):remain;
+    $('time').textContent=fmt(left);
+    var frac=total>0?Math.min(1,Math.max(0,left/total)):1;
+    $('bar').style.strokeDashoffset=String(C*(1-frac));
+    $('stage').dataset.phase=phase;
+    $('phase').textContent=phase==='idle'?'Bereit':phase==='work'?'Zeit läuft':'Pause: gleich geht es weiter';
+    $('round').textContent='Durchgang '+round+(S.rounds?' von '+S.rounds:'');
+    $('go').textContent=running?'Pause':(phase==='idle'?'Start':'Weiter');
+    document.title='Pflegeschule Timer';
+    return left;
+  }
+  function begin(p){
+    phase=p; total=p==='work'?S.work:S.brk; remain=total; endAt=Date.now()+total*1000;
+  }
+  function loop(){
+    var left=render();
+    if(running && left<=0){
+      if(phase==='work'){
+        gong();
+        if(S.rounds && round>=S.rounds){ finish(); return; }
+        if(S.brk>0){ begin('break'); } else { round++; startTone(); begin('work'); }
+      } else {
+        round++; startTone(); begin('work');
+      }
+      render();
+    }
+  }
+  function finish(){
+    running=false; phase='idle'; round=1; total=S.work; remain=S.work; render();
+    $('phase').textContent='Alle Durchgänge beendet';
+  }
+  function run(){ if(!tick) tick=setInterval(loop,200); }
+  function stopLoop(){ clearInterval(tick); tick=null; }
+
+  $('go').onclick=function(){
+    audio(); wake();
+    if(running){ remain=Math.max(0,(endAt-Date.now())/1000); running=false; stopLoop(); render(); return; }
+    if(phase==='idle'){ round=1; begin('work'); startTone(); }
+    else { endAt=Date.now()+remain*1000; }
+    running=true; run(); render();
+  };
+  $('reset').onclick=function(){ running=false; stopLoop(); phase='idle'; round=1; total=S.work; remain=S.work; render(); };
+  $('full').onclick=function(){
+    var d=document, el=d.documentElement;
+    try{
+      if(d.fullscreenElement){ d.exitFullscreen(); }
+      else if(el.requestFullscreen){ el.requestFullscreen().catch(function(){}); }
+    }catch(e){}
+  };
+  var lock=null;
+  function wake(){ try{ if(navigator.wakeLock) navigator.wakeLock.request('screen').then(function(l){lock=l}).catch(function(){}); }catch(e){} }
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden&&running) wake(); });
+
+  /* ---------- Einstellungen ---------- */
+  function applyIdle(){ if(phase==='idle'){ total=S.work; remain=S.work; } render(); }
+  function chips(box,presets,key){
+    box.innerHTML='';
+    presets.forEach(function(sec){
+      var b=document.createElement('button'); b.className='chip'; b.type='button'; b.textContent=label(sec);
+      b.setAttribute('aria-pressed',S[key]===sec?'true':'false');
+      b.onclick=function(){ S[key]=sec; syncSettings(); save(); applyIdle(); };
+      box.appendChild(b);
+    });
+  }
+  function syncSettings(){
+    chips($('workChips'),WORK_PRESETS,'work'); chips($('breakChips'),BREAK_PRESETS,'brk');
+    $('wm').value=Math.floor(S.work/60); $('ws').value=S.work%60;
+    $('bm').value=Math.floor(S.brk/60); $('bs').value=S.brk%60;
+    $('vol').value=S.vol; $('rounds').value=String(S.rounds);
+  }
+  function num(id,max){var v=parseInt($(id).value,10); if(isNaN(v)||v<0) v=0; return Math.min(v,max);}
+  ['wm','ws'].forEach(function(id){ $(id).oninput=function(){ var v=num('wm',180)*60+num('ws',59); S.work=Math.max(5,v); save(); chips($('workChips'),WORK_PRESETS,'work'); applyIdle(); }; });
+  ['bm','bs'].forEach(function(id){ $(id).oninput=function(){ S.brk=num('bm',60)*60+num('bs',59); save(); chips($('breakChips'),BREAK_PRESETS,'brk'); render(); }; });
+  $('vol').oninput=function(){ S.vol=+this.value; if(master) master.gain.value=Math.pow(S.vol/100,1.6); save(); };
+  $('rounds').onchange=function(){ S.rounds=+this.value; save(); render(); };
+  for(var i=1;i<=30;i++){ var o=document.createElement('option'); o.value=i; o.textContent=i; $('rounds').appendChild(o); }
+  $('tGong').onclick=gong; $('tStart').onclick=startTone;
+
+  S.work=Math.max(5,S.work|0); total=S.work; remain=S.work;
+  syncSettings(); render();
+})();
+</script>
+</body>
+</html>
