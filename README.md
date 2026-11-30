@@ -3,8 +3,8 @@
 Kleine Web-App für den Tag der offenen Pflegeschule.
 
 - Laufzeit und Pause frei wählbar
-- Gong am Ende der Laufzeit
-- Nach der Pause ein zweiter Ton, danach startet der nächste Durchgang automatisch
+- Ton am Ende der Laufzeit (arcade-countdown, freesound_community)
+- Derselbe Ton nach der Pause, danach startet der nächste Durchgang automatisch
 - Endlos oder feste Anzahl an Durchgängen
 - Keine Datums- oder Uhrzeitanzeige
 
